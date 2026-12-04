@@ -221,8 +221,8 @@ type CamAnchor = { pos: [number, number, number]; target: [number, number, numbe
 
 const SHOT_CAM_CURVES: Record<string, { a: CamAnchor; b: CamAnchor }> = {
   S1A: {
-    a: { pos: [-0.88, 1.24, -1.65], target: [0.45, 1.36, -4.1] },
-    b: { pos: [-0.52, 1.34, -0.95], target: [0.78, 1.44, -0.45] },
+    a: { pos: [-0.95, 1.32, -0.42], target: [0.45, 1.38, -3.95] },
+    b: { pos: [-0.62, 1.44, -0.05], target: [0.78, 1.48, -0.45] },
   },
   S1B: {
     a: { pos: [-0.88, 1.48, 0.88], target: [0.68, 1.42, -0.35] },
@@ -265,8 +265,8 @@ const SHOT_CAM_CURVES: Record<string, { a: CamAnchor; b: CamAnchor }> = {
     b: { pos: [0.24, 1.52, 1.48], target: [0.3, 1.44, 0.44] },
   },
   S5B: {
-    a: { pos: [0.38, 1.48, 1.28], target: [1.14, 1.34, 0.23] },
-    b: { pos: [0.56, 1.42, 1.06], target: [1.18, 1.32, 0.23] },
+    a: { pos: [0.12, 1.54, 1.52], target: [1.02, 1.45, 0.23] },
+    b: { pos: [0.34, 1.48, 1.3], target: [1.08, 1.42, 0.23] },
   },
   S6A: {
     a: { pos: [2.45, 7.65, 6.2], target: [0, 8.45, 0.25] },

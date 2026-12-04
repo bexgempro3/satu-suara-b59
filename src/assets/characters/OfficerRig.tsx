@@ -60,10 +60,10 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
     ];
     const capCrown = new THREE.LatheGeometry(capPts, 24);
 
-    // Cap visor (half-crescent extruded brim)
+    // Cap visor (half-crescent extruded brim pointing forward along +Z)
     const visorShape = new THREE.Shape();
-    visorShape.absarc(0, 0, 0.145, -Math.PI * 0.42, Math.PI * 0.42, false);
-    visorShape.absarc(0, 0, 0.095, Math.PI * 0.42, -Math.PI * 0.42, true);
+    visorShape.absarc(0, 0, 0.142, -Math.PI * 0.42, Math.PI * 0.42, false);
+    visorShape.absarc(0, 0, 0.092, Math.PI * 0.42, -Math.PI * 0.42, true);
     const visor = new THREE.ExtrudeGeometry(visorShape, {
       depth: 0.012,
       bevelEnabled: true,
@@ -72,8 +72,9 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
       bevelSegments: 2,
       curveSegments: 16,
     });
-    visor.rotateX(Math.PI / 2 + 0.18);
-    visor.rotateZ(-Math.PI / 2);
+    visor.rotateX(-Math.PI / 2);
+    visor.rotateY(-Math.PI / 2);
+    visor.rotateX(0.18);
 
     // Sculpted torso jacket shell + waist cinch
     const torsoPts = [
@@ -343,7 +344,7 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
                   <mesh position={[0, 0.025, 0]} material={coatMat}>
                     <cylinderGeometry args={[0.118, 0.115, 0.05, 24]} />
                   </mesh>
-                  <mesh position={[0, 0.01, 0.055]} geometry={geo.visor} material={geo.visorMat} castShadow />
+                  <mesh position={[0, 0.008, 0.018]} geometry={geo.visor} material={geo.visorMat} castShadow />
                   {/* Brass cockade emblem */}
                   <mesh position={[0, 0.068, 0.118]} material={materials.brass}>
                     <cylinderGeometry args={[0.016, 0.016, 0.01, 12]} />

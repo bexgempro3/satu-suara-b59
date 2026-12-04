@@ -36,9 +36,9 @@ const TRANSITION_CUT_TIMES = [16.2, 27.25, 34.65, 47.4];
 export const AudioMix: React.FC = () => {
   const frame = useCurrentFrame();
 
-  const scoreVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.27, 0.125, 10);
-  const subAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.24, 0.115, 10);
-  const oceanAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.29, 0.14, 10);
+  const scoreVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.3, 0.14, 10);
+  const subAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.25, 0.12, 10);
+  const oceanAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.32, 0.15, 10);
 
   return (
     <>
@@ -62,21 +62,21 @@ export const AudioMix: React.FC = () => {
 
       {/* Stem 2: Hero Foley & Diegetic SFX locked to VTT & visual keyframes */}
       <Sequence from={CUES.depthCharge1} durationInFrames={secToFrame(4.8)}>
-        <Audio src={staticFile("audio/sfx/sfx-depth-charge.wav")} volume={0.78} />
+        <Audio src={staticFile("audio/sfx/sfx-depth-charge.wav")} volume={0.62} />
       </Sequence>
       <Sequence from={CUES.depthCharge2} durationInFrames={secToFrame(4.8)}>
-        <Audio src={staticFile("audio/sfx/sfx-depth-charge.wav")} volume={0.72} />
+        <Audio src={staticFile("audio/sfx/sfx-depth-charge.wav")} volume={0.58} />
       </Sequence>
 
       <Sequence from={CUES.t5ShieldOpen} durationInFrames={secToFrame(1.4)}>
-        <Audio src={staticFile("audio/sfx/sfx-panel-latch.wav")} volume={0.62} />
+        <Audio src={staticFile("audio/sfx/sfx-panel-latch.wav")} volume={0.56} />
       </Sequence>
       <Sequence from={CUES.t5KeyTwoTurned} durationInFrames={secToFrame(1.4)}>
-        <Audio src={staticFile("audio/sfx/sfx-panel-latch.wav")} volume={0.58} />
+        <Audio src={staticFile("audio/sfx/sfx-panel-latch.wav")} volume={0.52} />
       </Sequence>
 
       <Sequence from={CUES.ballastWheelGrab} durationInFrames={secToFrame(4.5)}>
-        <Audio src={staticFile("audio/sfx/sfx-ballast-blow.wav")} volume={0.74} />
+        <Audio src={staticFile("audio/sfx/sfx-ballast-blow.wav")} volume={0.6} />
       </Sequence>
 
       {SONAR_PING_TIMES.map((sec, idx) => (

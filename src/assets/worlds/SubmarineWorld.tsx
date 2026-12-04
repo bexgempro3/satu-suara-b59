@@ -261,14 +261,14 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
           const sc = sd.scale * (0.85 + 0.25 * Math.sin(t * 1.3 + sd.phase));
           scl.set(sc, sc * 0.65, sc);
         } else if (airBlastStrength > 0.02) {
-          // Powerful white pressurized air plume bursting from starboard ballast valve (x=1.42, y=1.32, z=0.25)
+          // Powerful white pressurized air plume bursting downward/aft from starboard valve (x=1.45, y=1.35, z=0.05)
           const cycle = ((t * 2.8 + sd.phase * 0.3) % 1.0);
           pos.set(
-            1.42 - cycle * (1.8 + sd.phase * 0.15),
-            1.28 - cycle * 0.55 + Math.sin(cycle * 5 + sd.phase) * 0.25,
-            0.25 + (sd.x * 0.35) * cycle
+            1.45 - cycle * (0.95 + sd.phase * 0.08),
+            1.35 - cycle * 0.65 + Math.sin(cycle * 5 + sd.phase) * 0.18,
+            0.02 - cycle * 0.85 + sd.x * 0.15
           );
-          const sc = (0.14 + cycle * 0.48) * airBlastStrength;
+          const sc = (0.12 + cycle * 0.34) * airBlastStrength;
           scl.set(sc, sc * 0.85, sc);
         } else {
           // Subtle continuous starboard pipe leak before blast
