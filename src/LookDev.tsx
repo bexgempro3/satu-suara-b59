@@ -2,14 +2,12 @@ import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { EffectComposer, ToneMapping } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
 import { HEIGHT, WIDTH } from "./data/design-tokens";
 import { createSubmarineMaterials } from "./assets/materials/textures";
 import { OfficerRig } from "./assets/characters/OfficerRig";
 import { LightingRig } from "./components/three/LightingRig";
 import { CameraDirector } from "./components/three/CameraDirector";
-import { DIFilmGrade } from "./components/three/DIFilmGrade";
+import { PostFX } from "./components/three/PostFX";
 
 /**
  * Look-Dev Turntable composition for verifying Arkhipov silhouette,
@@ -43,7 +41,11 @@ export const LookDev: React.FC = () => {
         height={HEIGHT}
         dpr={1}
         shadows
-        gl={{ antialias: true, toneMapping: THREE.NoToneMapping }}
+        gl={{
+          antialias: true,
+          preserveDrawingBuffer: true,
+          toneMapping: THREE.NoToneMapping,
+        }}
         camera={{ fov: 38, near: 0.1, far: 40 }}
       >
         <CameraDirector
@@ -66,10 +68,7 @@ export const LookDev: React.FC = () => {
           hasCap={true}
           holdingKey={true}
         />
-        <EffectComposer multisampling={0}>
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-          <DIFilmGrade frame={frame} warmth={0.7} vignette={0.32} />
-        </EffectComposer>
+        <PostFX frame={frame} warmth={0.7} vignette={0.32} enableBloom={false} />
       </ThreeCanvas>
     </AbsoluteFill>
   );

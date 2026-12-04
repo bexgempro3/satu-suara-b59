@@ -2,15 +2,13 @@ import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
 import { HEIGHT, WIDTH } from "./data/design-tokens";
 import { createSubmarineMaterials } from "./assets/materials/textures";
 import { SubmarineWorld } from "./assets/worlds/SubmarineWorld";
 import { OfficerRig } from "./assets/characters/OfficerRig";
 import { LightingRig } from "./components/three/LightingRig";
 import { CameraDirector } from "./components/three/CameraDirector";
-import { DIFilmGrade } from "./components/three/DIFilmGrade";
+import { PostFX } from "./components/three/PostFX";
 import { AudioMix } from "./audio/AudioMix";
 import { SubtitlesOverlay } from "./components/overlay/SubtitlesOverlay";
 import { TitleOverlay } from "./components/overlay/TitleOverlay";
@@ -48,6 +46,7 @@ export const Film: React.FC = () => {
         shadows
         gl={{
           antialias: true,
+          preserveDrawingBuffer: true,
           powerPreference: "high-performance",
           toneMapping: THREE.NoToneMapping,
         }}
@@ -108,12 +107,8 @@ export const Film: React.FC = () => {
           visible={world.zone === "interior"}
         />
 
-        {/* Single-Pass Cinema DI Post-Processing (multisampling=0 for fast CPU/SwiftShader) */}
-        <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={1.06} intensity={0.45} />
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-          <DIFilmGrade frame={frame} warmth={world.warmth} vignette={0.42} />
-        </EffectComposer>
+        {/* Synchronous Single-Pass Cinema DI Post-Processing */}
+        <PostFX frame={frame} warmth={world.warmth} vignette={0.42} enableBloom={true} />
       </ThreeCanvas>
 
       <TitleOverlay />
