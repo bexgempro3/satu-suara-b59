@@ -45,16 +45,16 @@ export const TitleOverlay: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            top: 68,
-            left: 88,
+            top: 54,
+            left: 56,
             opacity: openOpacity,
           }}
         >
           <div
             style={{
               fontFamily: monoFamily,
-              fontSize: 16,
-              letterSpacing: "0.26em",
+              fontSize: 14,
+              letterSpacing: "0.24em",
               color: "#d99d6a",
               marginBottom: 8,
               textTransform: "uppercase",
@@ -65,9 +65,9 @@ export const TitleOverlay: React.FC = () => {
           <div
             style={{
               fontFamily: serifFamily,
-              fontSize: 64,
+              fontSize: 48,
               fontWeight: 700,
-              letterSpacing: "0.04em",
+              letterSpacing: "0.035em",
               color: "#f5efe4",
               textShadow: "0 4px 18px rgba(0, 0, 0, 0.85)",
               lineHeight: 1.04,
