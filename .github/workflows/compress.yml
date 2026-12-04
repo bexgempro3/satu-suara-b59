@@ -1,0 +1,79 @@
+name: Compress Master Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Workflow run ID containing final-film artifact"
+        required: true
+        default: "47351191178"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Download master film.mp4 from artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p in out
+          gh run download "${{ github.event.inputs.source_run_id }}" -R "${{ github.repository }}" -n final-film -D in
+          ls -lh in/
+
+      - name: Two-pass 1080p web encode (~15 MB) & compact chat encode (~8.5 MB)
+        run: |
+          # Standard 1080p sharp encode (~15 MB): gentle temporal smoothing tames 35mm grain bitrate spike
+          ffmpeg -y -i in/film.mp4 -vf "hqdn3d=1.2:1.2:3.0:3.0" \
+            -c:v libx264 -b:v 1900k -maxrate 3000k -bufsize 6000k -preset slow -pix_fmt yuv420p \
+            -pass 1 -an -f mp4 /dev/null
+          ffmpeg -y -i in/film.mp4 -vf "hqdn3d=1.2:1.2:3.0:3.0" \
+            -c:v libx264 -b:v 1900k -maxrate 3000k -bufsize 6000k -preset slow -pix_fmt yuv420p \
+            -pass 2 -c:a copy -movflags +faststart out/film.mp4
+          rm -f ffmpeg2pass-*.log*
+
+          # Compact <9 MB encode (fits Discord/WA direct upload limits)
+          ffmpeg -y -i in/film.mp4 -vf "hqdn3d=1.5:1.5:3.5:3.5" \
+            -c:v libx264 -b:v 980k -maxrate 1600k -bufsize 3200k -preset slow -pix_fmt yuv420p \
+            -pass 1 -an -f mp4 /dev/null
+          ffmpeg -y -i in/film.mp4 -vf "hqdn3d=1.5:1.5:3.5:3.5" \
+            -c:v libx264 -b:v 980k -maxrate 1600k -bufsize 3200k -preset slow -pix_fmt yuv420p \
+            -pass 2 -c:a copy -movflags +faststart out/film-lite.mp4
+          rm -f ffmpeg2pass-*.log*
+
+          # Extract 2x2 QA sheet from compressed film.mp4 + run ffprobe/loudness check
+          mkdir -p out/check
+          for t in 00:00:05 00:00:28 00:00:43 00:00:54; do
+            ffmpeg -y -ss "$t" -i out/film.mp4 -frames:v 1 -vf "scale=640:-1" "out/check/f_${t//:/}.jpg"
+          done
+          ffmpeg -y -pattern_type glob -i "out/check/f_*.jpg" \
+            -vf "tile=2x2:margin=4:padding=4:color=0x111111" -q:v 4 out/compressed-check.jpg
+
+          {
+            echo "=== SIZES ==="
+            ls -lh out/film.mp4 out/film-lite.mp4
+            echo "=== FFPROBE (film.mp4) ==="
+            ffprobe -v error -show_entries format=duration,size,bit_rate \
+              -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels \
+              -of json out/film.mp4
+            echo "=== LOUDNESS (film.mp4) ==="
+            ffmpeg -i out/film.mp4 -af "volumedetect,ebur128=framelog=quiet" -f null - 2>&1 \
+              | grep -E "max_volume|mean_volume|I:|Peak:"
+          } | tee out/compress-report.txt
+
+      - name: Upload compressed films
+        uses: actions/upload-artifact@v4
+        with:
+          name: compressed-films
+          path: |
+            out/film.mp4
+            out/film-lite.mp4
+            out/compressed-check.jpg
+            out/compress-report.txt
+          retention-days: 7
