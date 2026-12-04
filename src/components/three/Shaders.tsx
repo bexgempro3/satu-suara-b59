@@ -79,9 +79,10 @@ export function createOceanMaterial(): THREE.ShaderMaterial {
         float specSearch = pow(max(dot(N, Hsearch), 0.0), 96.0);
         base += vec3(1.1, 1.02, 0.88) * specSearch * uSearchIntensity * 1.35;
 
-        // Subtle foam crest shimmer
-        float foam = smoothstep(0.42, 0.58, vWaveHeight + 0.06 * sin(vWorldPos.x * 2.1 + uTime * 3.0));
-        base = mix(base, vec3(0.55, 0.68, 0.78), foam * 0.35);
+        // Subtle foam crest shimmer + bow ring highlight
+        float ring = exp(-length(vWorldPos.xz - vec2(0.0, 0.5)) * 0.09);
+        float foam = smoothstep(0.38, 0.56, vWaveHeight + 0.08 * sin(vWorldPos.x * 2.1 + uTime * 3.0)) + ring * 0.28;
+        base = mix(base, vec3(0.62, 0.74, 0.84), clamp(foam * 0.42, 0.0, 0.65));
 
         // Distance horizon fog blend
         float dist = length(vWorldPos.xz);
@@ -89,6 +90,47 @@ export function createOceanMaterial(): THREE.ShaderMaterial {
         base = mix(base, vec3(0.032, 0.065, 0.11), fog);
 
         gl_FragColor = vec4(base, 1.0);
+      }
+    `,
+  });
+}
+
+/**
+ * Soft radial volumetric steam/air shader (zero hard polygon silhouettes).
+ */
+export function createSteamMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uColor: { value: new THREE.Color("#b4c9d1") },
+      uOpacity: { value: 0.22 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        #ifdef USE_INSTANCING
+          vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+        #else
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+        #endif
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewPos);
+        float soft = pow(max(dot(N, V), 0.0), 2.6);
+        gl_FragColor = vec4(uColor, soft * uOpacity);
       }
     `,
   });

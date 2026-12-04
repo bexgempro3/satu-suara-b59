@@ -75,29 +75,50 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
     visor.rotateX(Math.PI / 2 + 0.18);
     visor.rotateZ(-Math.PI / 2);
 
-    // Torso jacket shell (tapered capsule-like torso + collar)
+    // Sculpted torso jacket shell + waist cinch
     const torsoPts = [
       new THREE.Vector2(0.0, 0.0),
       new THREE.Vector2(0.152, 0.02),
       new THREE.Vector2(0.145, 0.15),
-      new THREE.Vector2(0.185, 0.36),
-      new THREE.Vector2(0.205, 0.48),
-      new THREE.Vector2(0.165, 0.54),
-      new THREE.Vector2(0.085, 0.56),
-      new THREE.Vector2(0.0, 0.56),
+      new THREE.Vector2(0.188, 0.36),
+      new THREE.Vector2(0.208, 0.48),
+      new THREE.Vector2(0.165, 0.545),
+      new THREE.Vector2(0.09, 0.57),
+      new THREE.Vector2(0.0, 0.57),
     ];
     const torso = new THREE.LatheGeometry(torsoPts, 24);
 
-    // Stylized head (jaw + cranium profile)
+    // Tailored upturned naval coat collar framing the neck
+    const collarPts = [
+      new THREE.Vector2(0.088, 0.0),
+      new THREE.Vector2(0.095, 0.04),
+      new THREE.Vector2(0.086, 0.085),
+      new THREE.Vector2(0.072, 0.085),
+      new THREE.Vector2(0.074, 0.0),
+    ];
+    const collar = new THREE.LatheGeometry(collarPts, 20);
+
+    // Stylized head (tapered chin & sculpted brow profile)
     const headPts = [
-      new THREE.Vector2(0.0, -0.02),
-      new THREE.Vector2(0.072, 0.0),
-      new THREE.Vector2(0.096, 0.065),
-      new THREE.Vector2(0.104, 0.145),
-      new THREE.Vector2(0.092, 0.21),
-      new THREE.Vector2(0.0, 0.235),
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.048, 0.012),
+      new THREE.Vector2(0.084, 0.065),
+      new THREE.Vector2(0.098, 0.138),
+      new THREE.Vector2(0.09, 0.202),
+      new THREE.Vector2(0.052, 0.232),
+      new THREE.Vector2(0.0, 0.24),
     ];
     const head = new THREE.LatheGeometry(headPts, 24);
+
+    // Sculpted hair crown for capless officers
+    const hairPts = [
+      new THREE.Vector2(0.0, 0.246),
+      new THREE.Vector2(0.065, 0.242),
+      new THREE.Vector2(0.098, 0.208),
+      new THREE.Vector2(0.104, 0.145),
+      new THREE.Vector2(0.092, 0.115),
+    ];
+    const hairCrown = new THREE.LatheGeometry(hairPts, 20);
 
     const upperArm = new THREE.CapsuleGeometry(0.056, 0.24, 8, 16);
     upperArm.translate(0, -0.14, 0);
@@ -115,9 +136,14 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
     boot.translate(0, -0.03, 0.05);
 
     const eyeGeo = new THREE.SphereGeometry(0.015, 12, 12);
-    const noseGeo = new THREE.ConeGeometry(0.016, 0.042, 8);
+    const noseGeo = new THREE.ConeGeometry(0.014, 0.038, 8);
     noseGeo.rotateX(Math.PI * 0.45);
-    const browGeo = new THREE.BoxGeometry(0.115, 0.018, 0.028);
+    const browGeo = new THREE.BoxGeometry(0.04, 0.014, 0.022);
+    const hairMat = new THREE.MeshStandardMaterial({
+      color: "#1b1714",
+      roughness: 0.85,
+      metalness: 0.05,
+    });
 
     const eyeMat = new THREE.MeshPhysicalMaterial({
       color: "#0e1217",
@@ -150,7 +176,9 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
       capCrown,
       visor,
       torso,
+      collar,
       head,
+      hairCrown,
       upperArm,
       forearm,
       hand,
@@ -164,6 +192,7 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
       visorMat,
       capTopMat,
       keyMat,
+      hairMat,
     };
   }, []);
 
@@ -268,7 +297,8 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
             </mesh>
           ))}
 
-          {/* Neck + Head */}
+          {/* Neck + Tailored Collar + Head */}
+          <mesh position={[0, 0.54, 0.005]} geometry={geo.collar} material={coatMat} castShadow />
           <group
             position={[0, 0.56, 0.01]}
             rotation={[
@@ -278,24 +308,35 @@ export const OfficerRig: React.FC<OfficerRigProps> = ({
             ]}
           >
             <mesh position={[0, 0.02, 0]} material={materials.skin} castShadow>
-              <cylinderGeometry args={[0.056, 0.064, 0.08, 14]} />
+              <cylinderGeometry args={[0.05, 0.06, 0.08, 14]} />
             </mesh>
-            <group position={[0, 0.055, 0]}>
+            <group position={[0, 0.048, 0]}>
               <mesh geometry={geo.head} material={materials.skin} castShadow receiveShadow />
-              {/* Brow, nose, glossy eyes with specular catchlight */}
-              <mesh position={[0, 0.145, 0.088]} geometry={geo.browGeo} material={coatMat} />
-              <mesh position={[0, 0.112, 0.105]} geometry={geo.noseGeo} material={materials.skin} />
-              {[-0.036, 0.036].map((ex, idx) => (
+              {/* Left & Right Brows, Nose, Glossy Eyes */}
+              {[-0.036, 0.036].map((bx, idx) => (
+                <mesh
+                  key={`brow-${idx}`}
+                  position={[bx, 0.148, 0.088]}
+                  rotation={[0, 0, idx === 0 ? 0.08 : -0.08]}
+                  geometry={geo.browGeo}
+                  material={geo.hairMat}
+                />
+              ))}
+              <mesh position={[0, 0.112, 0.102]} geometry={geo.noseGeo} material={materials.skin} />
+              {[-0.035, 0.035].map((ex, idx) => (
                 <mesh
                   key={`eye-${idx}`}
-                  position={[ex, 0.128, 0.092]}
+                  position={[ex, 0.128, 0.09]}
                   scale={[1, eyeScaleY, 0.7]}
                   geometry={geo.eyeGeo}
                   material={geo.eyeMat}
                 />
               ))}
 
-              {/* Peaked Soviet Naval Officer Cap */}
+              {/* Hair Crown (for capless officers) or Peaked Soviet Naval Cap */}
+              {!hasCap && (
+                <mesh position={[0, 0, -0.01]} geometry={geo.hairCrown} material={geo.hairMat} castShadow />
+              )}
               {hasCap && (
                 <group position={[0, 0.17, -0.008]} rotation={[-0.08, 0, 0]}>
                   <mesh geometry={geo.capCrown} material={geo.capTopMat} castShadow />

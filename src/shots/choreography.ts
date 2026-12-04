@@ -168,10 +168,10 @@ export function getArkhipovKeys(subRiseY: number): PoseKeyframe[] {
     { frame: 1094, x: 0.94, y: 0, z: 0.23, yaw: Math.PI * 0.5, spinePitch: 0.12, lShoulderX: -1.35, lElbowX: -0.38, rShoulderX: -1.35, rElbowX: -0.38 },
     { frame: 1126, x: 0.94, y: 0, z: 0.23, yaw: Math.PI * 0.5, spinePitch: 0.18, spineYaw: 0.18, lShoulderX: -1.62, lElbowX: -0.25, rShoulderX: -1.12, rElbowX: -0.52 },
     { frame: 1145, x: 0.94, y: 0, z: 0.23, yaw: Math.PI * 0.5, spinePitch: 0.05, headPitch: -0.22 },
-    // S6A..S6C: On top of B-59 conning bridge looking out over Sargasso night ocean
-    { frame: 1146, x: 0, y: 7.55 + subRiseY, z: 0.25, yaw: 0.18, spinePitch: 0.02, headPitch: -0.04, headYaw: -0.1, lShoulderX: -0.45, lElbowX: -0.85, rShoulderX: -0.42, rElbowX: -0.82 },
-    { frame: 1295, x: 0, y: 7.55 + subRiseY, z: 0.25, yaw: 0.08, spinePitch: 0.0, headPitch: -0.05, headYaw: -0.25, lShoulderX: -0.35, lElbowX: -0.75, rShoulderX: 0.08, rElbowX: -0.28 },
-    { frame: 1440, x: 0, y: 7.55 + subRiseY, z: 0.25, yaw: 0.02, spinePitch: -0.02, headPitch: -0.06, headYaw: -0.15, lShoulderX: 0.08, lElbowX: -0.22, rShoulderX: 0.08, rElbowX: -0.22 },
+    // S6A..S6C: Standing inside armored B-59 conning bridge cockpit looking out over Sargasso night ocean
+    { frame: 1146, x: 0, y: 7.42 + subRiseY, z: 0.25, yaw: 0.16, spinePitch: 0.02, headPitch: -0.04, headYaw: -0.08, lShoulderX: -0.62, lElbowX: -0.65, rShoulderX: -0.55, rElbowX: -0.72 },
+    { frame: 1295, x: 0, y: 7.42 + subRiseY, z: 0.25, yaw: 0.08, spinePitch: 0.0, headPitch: -0.05, headYaw: -0.22, lShoulderX: -0.58, lElbowX: -0.62, rShoulderX: 0.08, rElbowX: -0.28 },
+    { frame: 1440, x: 0, y: 7.42 + subRiseY, z: 0.25, yaw: 0.02, spinePitch: -0.02, headPitch: -0.06, headYaw: -0.15, lShoulderX: -0.52, lElbowX: -0.58, rShoulderX: 0.08, rElbowX: -0.22 },
   ];
 }
 
@@ -187,12 +187,12 @@ export function getSavitskyKeys(): PoseKeyframe[] {
     // S3A: Moves to T-5 console & flips red shield upward
     { frame: 658, x: -0.92, y: 0, z: 0.38, yaw: -1.42, spinePitch: 0.08, rShoulderX: -1.65, rElbowX: -0.35 },
     { frame: 682, x: -0.92, y: 0, z: 0.25, yaw: -1.52, spinePitch: 0.04, rShoulderX: -1.95, rElbowX: -0.2 },
-    // S3B..S4B: Steps forward across aisle holding Key 3 out to Arkhipov
+    // S3B..S4B: Steps forward across aisle holding Key 3 out to Arkhipov until Arkhipov lowers it
     { frame: 755, x: -0.32, y: 0, z: 0.45, yaw: 1.57, spinePitch: 0.08, rShoulderX: -1.32, rElbowX: -0.25, lShoulderX: 0.15 },
     { frame: 838, x: -0.18, y: 0, z: 0.46, yaw: 1.57, spinePitch: 0.09, headPitch: -0.04, rShoulderX: -1.38, rElbowX: -0.2 },
-    { frame: 986, x: -0.18, y: 0, z: 0.46, yaw: 1.57, spinePitch: 0.08, rShoulderX: -1.38, rElbowX: -0.2 },
+    { frame: 1016, x: -0.18, y: 0, z: 0.46, yaw: 1.57, spinePitch: 0.08, rShoulderX: -1.38, rElbowX: -0.2 },
     // S5A: Arkhipov gently pushes Savitsky's extended key-hand down!
-    { frame: 1034, x: -0.22, y: 0, z: 0.46, yaw: 1.57, spinePitch: 0.05, headPitch: 0.08, rShoulderX: -0.45, rElbowX: -0.4 },
+    { frame: 1044, x: -0.22, y: 0, z: 0.46, yaw: 1.57, spinePitch: 0.05, headPitch: 0.08, rShoulderX: -0.42, rElbowX: -0.4 },
     { frame: 1146, x: -0.32, y: 0, z: 0.42, yaw: 1.35, spinePitch: 0.02, headPitch: -0.08, rShoulderX: 0.1, rElbowX: -0.28 },
   ];
 }
@@ -221,8 +221,8 @@ type CamAnchor = { pos: [number, number, number]; target: [number, number, numbe
 
 const SHOT_CAM_CURVES: Record<string, { a: CamAnchor; b: CamAnchor }> = {
   S1A: {
-    a: { pos: [0.18, 1.05, -5.05], target: [0.55, 1.38, -3.1] },
-    b: { pos: [0.48, 1.28, -2.15], target: [0.85, 1.42, -0.35] },
+    a: { pos: [-0.88, 1.24, -1.65], target: [0.45, 1.36, -4.1] },
+    b: { pos: [-0.52, 1.34, -0.95], target: [0.78, 1.44, -0.45] },
   },
   S1B: {
     a: { pos: [-0.88, 1.48, 0.88], target: [0.68, 1.42, -0.35] },
@@ -253,28 +253,28 @@ const SHOT_CAM_CURVES: Record<string, { a: CamAnchor; b: CamAnchor }> = {
     b: { pos: [-0.4, 1.42, 1.24], target: [-0.25, 1.38, 0.46] },
   },
   S4A: {
-    a: { pos: [-0.5, 1.54, 0.64], target: [0.78, 1.56, 0.44] },
-    b: { pos: [-0.35, 1.56, 0.58], target: [0.78, 1.57, 0.44] },
+    a: { pos: [-0.36, 1.56, 0.72], target: [0.74, 1.56, 0.44] },
+    b: { pos: [-0.2, 1.58, 0.66], target: [0.74, 1.57, 0.44] },
   },
   S4B: {
-    a: { pos: [-0.22, 1.57, 0.66], target: [0.78, 1.58, 0.44] },
-    b: { pos: [-0.04, 1.59, 0.55], target: [0.78, 1.59, 0.44] },
+    a: { pos: [-0.16, 1.58, 0.66], target: [0.74, 1.58, 0.44] },
+    b: { pos: [-0.02, 1.6, 0.58], target: [0.74, 1.59, 0.44] },
   },
   S5A: {
-    a: { pos: [0.26, 1.42, 1.5], target: [0.26, 1.42, 0.44] },
-    b: { pos: [0.26, 1.46, 1.28], target: [0.32, 1.44, 0.44] },
+    a: { pos: [0.22, 1.5, 1.68], target: [0.26, 1.44, 0.44] },
+    b: { pos: [0.24, 1.52, 1.48], target: [0.3, 1.44, 0.44] },
   },
   S5B: {
-    a: { pos: [-0.1, 1.38, 1.22], target: [1.18, 1.32, 0.23] },
-    b: { pos: [0.2, 1.34, 1.02], target: [1.24, 1.32, 0.23] },
+    a: { pos: [0.38, 1.48, 1.28], target: [1.14, 1.34, 0.23] },
+    b: { pos: [0.56, 1.42, 1.06], target: [1.18, 1.32, 0.23] },
   },
   S6A: {
-    a: { pos: [2.25, 6.7, 7.6], target: [0, 8.15, 0.25] },
-    b: { pos: [1.85, 7.65, 4.75], target: [0, 8.45, 0.25] },
+    a: { pos: [2.45, 7.65, 6.2], target: [0, 8.45, 0.25] },
+    b: { pos: [2.05, 8.25, 4.1], target: [0, 8.7, 0.25] },
   },
   S6B: {
-    a: { pos: [1.45, 8.78, 2.3], target: [0, 8.78, 0.25] },
-    b: { pos: [1.12, 8.86, 1.98], target: [0, 8.82, 0.25] },
+    a: { pos: [1.45, 8.85, 2.25], target: [0, 8.86, 0.25] },
+    b: { pos: [1.12, 8.92, 1.92], target: [0, 8.9, 0.25] },
   },
   S6C: {
     a: { pos: [1.65, 9.25, 4.1], target: [-0.2, 7.6, -0.5] },

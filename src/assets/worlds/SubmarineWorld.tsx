@@ -10,6 +10,7 @@ import {
   createNightSkyMaterial,
   createOceanMaterial,
   createSearchlightMaterial,
+  createSteamMaterial,
 } from "../../components/three/Shaders";
 
 export interface SubmarineWorldProps {
@@ -53,7 +54,8 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
     const sky = createNightSkyMaterial();
     const crt = createCrtSonarMaterial();
     const searchlight = createSearchlightMaterial();
-    return { ocean, sky, crt, searchlight };
+    const steam = createSteamMaterial();
+    return { ocean, sky, crt, searchlight, steam };
   }, []);
 
   const staticData = useMemo(() => {
@@ -87,15 +89,15 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
       }
     }
 
-    // 3. 56 Humid steam & compressed air particle seeds
-    const steamSeeds = Array.from({ length: 56 }, (_, idx) => ({
-      x: (rng() - 0.5) * 2.8,
-      y: 0.35 + rng() * 2.2,
-      z: -3.2 + rng() * 5.8,
-      speed: 0.25 + rng() * 0.45,
+    // 3. 44 Humid steam & compressed air particle seeds (kept clean & volumetric)
+    const steamSeeds = Array.from({ length: 44 }, (_, idx) => ({
+      x: (rng() - 0.5) * 2.4,
+      y: 0.4 + rng() * 2.1,
+      z: -3.2 + rng() * 5.6,
+      speed: 0.22 + rng() * 0.38,
       phase: rng() * Math.PI * 2,
-      scale: 0.14 + rng() * 0.28,
-      isJet: idx >= 34, // upper 22 particles form the ballast/pipe jet blast
+      scale: 0.14 + rng() * 0.24,
+      isJet: idx >= 24, // upper 20 particles form the ballast/pipe jet blast
     }));
 
     // 4. 300 Ocean foam & bow wake spray seeds
@@ -163,12 +165,6 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
       clearcoat: 0.9,
       side: THREE.DoubleSide,
     });
-    const steamMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.steamWhite,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-    });
     const foamMat = new THREE.MeshStandardMaterial({
       color: PALETTE.oceanFoam,
       roughness: 0.72,
@@ -206,7 +202,6 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
       hullBodyGeo,
       redLampMat,
       redShieldMat,
-      steamMat,
       foamMat,
       destroyerMat,
       bulbArmedMat,
@@ -237,6 +232,8 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
     shaders.crt.uniforms.uUrgency.value = urgency;
     shaders.ocean.uniforms.uTime.value = t;
     shaders.sky.uniforms.uTime.value = t;
+    shaders.steam.uniforms.uOpacity.value = airBlastStrength > 0.1 ? 0.34 : 0.16;
+    shaders.steam.uniforms.uColor.value.set(airBlastStrength > 0.1 ? "#d9edf5" : "#96aeb8");
 
     const searchSweep = interpolate(
       frame,
@@ -638,13 +635,13 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
           </group>
         </group>
 
-        {/* Instanced Humid Steam + Ballast Pressurized Air Jet */}
+        {/* Instanced Soft Volumetric Humid Steam + Ballast Pressurized Air Jet */}
         <instancedMesh
           ref={steamRef}
           args={[undefined, undefined, staticData.steamSeeds.length]}
-          material={staticData.steamMat}
+          material={shaders.steam}
         >
-          <dodecahedronGeometry args={[0.35, 1]} />
+          <sphereGeometry args={[0.45, 14, 12]} />
         </instancedMesh>
       </group>
 
@@ -673,7 +670,7 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
             <boxGeometry args={[2.1, 0.85, 25.0]} />
           </mesh>
 
-          {/* Sculpted Conning Tower ("Sail") */}
+          {/* Sculpted Conning Tower ("Sail") + Fairwater Diving Planes */}
           <mesh
             position={[0, 7.65, 0.2]}
             geometry={staticData.sailGeo}
@@ -681,16 +678,39 @@ export const SubmarineWorld: React.FC<SubmarineWorldProps> = ({
             castShadow
             receiveShadow
           />
+          {[-1.25, 1.25].map((px, idx) => (
+            <mesh
+              key={`plane-${idx}`}
+              position={[px, 6.85, 0.75]}
+              rotation={[0.04, 0, 0]}
+              material={materials.oceanHull}
+              castShadow
+            >
+              <boxGeometry args={[1.35, 0.12, 0.72]} />
+            </mesh>
+          ))}
 
-          {/* Bridge Windbreak Collar + Open Hatch + Periscope Masts */}
-          <mesh position={[0, 7.72, 0.25]} material={materials.hullRib} castShadow>
-            <cylinderGeometry args={[0.62, 0.68, 0.22, 20, 1, true]} />
+          {/* Armored Bridge Cockpit Wall & Handrail Collar (Arkhipov stands INSIDE) */}
+          <mesh position={[0, 8.08, 0.25]} material={materials.oceanHull} castShadow receiveShadow>
+            <cylinderGeometry args={[0.66, 0.7, 0.92, 24, 1, true]} />
           </mesh>
-          <mesh position={[-0.22, 8.2, -0.65]} material={materials.hullRib} castShadow>
-            <cylinderGeometry args={[0.06, 0.07, 2.2, 12]} />
+          <mesh position={[0, 8.56, 0.25]} rotation={[Math.PI / 2, 0, 0]} material={materials.brass} castShadow>
+            <torusGeometry args={[0.66, 0.028, 10, 28]} />
           </mesh>
-          <mesh position={[0.2, 7.95, -1.05]} material={materials.brass} castShadow>
-            <cylinderGeometry args={[0.045, 0.055, 1.6, 12]} />
+          {/* Port/Starboard Navigation Lights on Sail Wings */}
+          <mesh position={[-0.78, 7.82, 0.85]}>
+            <sphereGeometry args={[0.055, 8, 8]} />
+            <meshBasicMaterial color="#ff3a28" />
+          </mesh>
+          <mesh position={[0.78, 7.82, 0.85]}>
+            <sphereGeometry args={[0.055, 8, 8]} />
+            <meshBasicMaterial color="#3ff588" />
+          </mesh>
+          <mesh position={[-0.24, 8.55, -0.68]} material={materials.hullRib} castShadow>
+            <cylinderGeometry args={[0.06, 0.07, 2.3, 12]} />
+          </mesh>
+          <mesh position={[0.2, 8.32, -1.05]} material={materials.brass} castShadow>
+            <cylinderGeometry args={[0.045, 0.055, 1.7, 12]} />
           </mesh>
 
           {/* Deck Railing Stanchions along bow */}

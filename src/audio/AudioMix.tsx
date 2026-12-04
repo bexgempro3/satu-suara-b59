@@ -36,15 +36,15 @@ const TRANSITION_CUT_TIMES = [16.2, 27.25, 34.65, 47.4];
 export const AudioMix: React.FC = () => {
   const frame = useCurrentFrame();
 
-  const scoreVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.24, 0.11, 10);
-  const subAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.21, 0.1, 10);
-  const oceanAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.26, 0.13, 10);
+  const scoreVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.27, 0.125, 10);
+  const subAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.24, 0.115, 10);
+  const oceanAmbienceVol = getDuckedVolume(frame, SPEECH_WINDOWS, 0.29, 0.14, 10);
 
   return (
     <>
       {/* Stem 1: Indonesian Narration (dominant) */}
       <Sequence from={NARRATION_START_FRAME}>
-        <Audio src={staticFile("audio/narration/narration.wav")} volume={0.95} />
+        <Audio src={staticFile("audio/narration/narration.wav")} volume={1.0} />
       </Sequence>
 
       {/* Stem 4: Submarine Interior Ambience + Surface Sargasso Ocean */}

@@ -178,11 +178,20 @@ export const LightingRig: React.FC<LightingRigProps> = ({
 
       {/* Aft Corridor Cool-Steel Backlight separating Arkhipov in Shot 1 */}
       <pointLight
-        position={[0, 2.1, -4.6]}
-        intensity={2.2}
-        distance={7.5}
+        position={[0, 2.1, -4.4]}
+        intensity={3.1}
+        distance={8.5}
+        decay={1.8}
+        color="#87b6cf"
+      />
+
+      {/* Starboard Ballast Valve Warm Work Lamp (separates brass wheel & Arkhipov profile in S5B) */}
+      <pointLight
+        position={[0.85, 2.05, 0.35]}
+        intensity={1.65}
+        distance={4.8}
         decay={2}
-        color="#6a95ad"
+        color="#ffcf8a"
       />
     </>
   );

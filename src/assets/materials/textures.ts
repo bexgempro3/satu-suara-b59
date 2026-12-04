@@ -39,9 +39,9 @@ export function createSubmarineMaterials(): SubmarineMaterials {
   const rng1 = mulberry32(19621027);
 
   const grad = hullCtx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, "#1d2a2f");
-  grad.addColorStop(0.65, "#152024");
-  grad.addColorStop(1, "#0b1113"); // ground patina darker at floor line
+  grad.addColorStop(0, "#293b42");
+  grad.addColorStop(0.65, "#1b292e");
+  grad.addColorStop(1, "#0d1417"); // ground patina darker at floor line
   hullCtx.fillStyle = grad;
   hullCtx.fillRect(0, 0, 512, 512);
 
@@ -104,9 +104,9 @@ export function createSubmarineMaterials(): SubmarineMaterials {
 
   const hullRib = track(
     new THREE.MeshStandardMaterial({
-      color: PALETTE.hullSteelRib,
-      metalness: 0.58,
-      roughness: 0.52,
+      color: "#33464f",
+      metalness: 0.56,
+      roughness: 0.48,
     })
   );
 
