@@ -64,15 +64,22 @@ jobs:
         run: |
           npx remotion browser ensure
           mkdir -p out/probe
-          if npx remotion still out/bundle Film out/probe/probe.jpg --frame=0 --scale=0.25 --image-format=jpeg --jpeg-quality=60 --gl=angle --timeout=60000; then
-            echo "gl_flag=angle" >> "$GITHUB_OUTPUT"
-            echo "Detected working WebGL renderer: angle"
-          else
-            npx remotion still out/bundle Film out/probe/probe.jpg --frame=0 --scale=0.25 --image-format=jpeg --jpeg-quality=60 --gl=swiftshader --timeout=90000
-            echo "gl_flag=swiftshader" >> "$GITHUB_OUTPUT"
-            echo "Fallback WebGL renderer: swiftshader"
-          fi
+          FOUND_GL=""
+          for candidate in swangle swiftshader angle angle-egl; do
+            echo "Testing --gl=$candidate ..."
+            if npx remotion still out/bundle Film out/probe/probe.jpg --frame=0 --scale=0.25 --image-format=jpeg --jpeg-quality=60 --gl="$candidate" --timeout=90000; then
+              FOUND_GL="$candidate"
+              break
+            fi
+          done
           rm -rf out/probe
+          if [ -z "$FOUND_GL" ]; then
+            echo "No working WebGL renderer found"
+            npx remotion still --help | grep -A 3 -i "\-\-gl" || true
+            exit 1
+          fi
+          echo "gl_flag=$FOUND_GL" >> "$GITHUB_OUTPUT"
+          echo "Selected working WebGL renderer: $FOUND_GL"
 
       - name: Compute parallel frame chunks for matrix render
         id: make_matrix
