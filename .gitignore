@@ -1,0 +1,7 @@
+node_modules/
+out/
+.DS_Store
+*.log
+.env
+public/audio/narration/.tts-cache.json
+public/audio/narration/.groq-cache.json

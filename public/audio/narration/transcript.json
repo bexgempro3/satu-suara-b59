@@ -1,0 +1,432 @@
+{
+  "model": "whisper-large-v3 + whisper-large-v3-turbo (merged at 29.5s)",
+  "offsetSec": 1.5,
+  "duration": 55.810002944,
+  "words": [
+    {
+      "word": "Dua",
+      "start": 1.5,
+      "end": 1.8
+    },
+    {
+      "word": "puluh",
+      "start": 1.8,
+      "end": 2.06
+    },
+    {
+      "word": "tujuh",
+      "start": 2.06,
+      "end": 2.4
+    },
+    {
+      "word": "Oktober,",
+      "start": 2.4,
+      "end": 3.5
+    },
+    {
+      "word": "seribu",
+      "start": 3.5,
+      "end": 3.92
+    },
+    {
+      "word": "sembilan",
+      "start": 3.92,
+      "end": 4.3
+    },
+    {
+      "word": "ratus",
+      "start": 4.3,
+      "end": 4.66
+    },
+    {
+      "word": "enam",
+      "start": 4.66,
+      "end": 4.96
+    },
+    {
+      "word": "puluh",
+      "start": 4.96,
+      "end": 5.22
+    },
+    {
+      "word": "dua.",
+      "start": 5.22,
+      "end": 6.42
+    },
+    {
+      "word": "Di bawah",
+      "start": 6.42,
+      "end": 7.16
+    },
+    {
+      "word": "Laut",
+      "start": 7.16,
+      "end": 7.4
+    },
+    {
+      "word": "Sargasso,",
+      "start": 7.4,
+      "end": 8.76
+    },
+    {
+      "word": "kapal",
+      "start": 8.76,
+      "end": 9.12
+    },
+    {
+      "word": "selam",
+      "start": 9.12,
+      "end": 9.38
+    },
+    {
+      "word": "Soviet",
+      "start": 9.38,
+      "end": 9.88
+    },
+    {
+      "word": "B-59",
+      "start": 9.88,
+      "end": 11.26
+    },
+    {
+      "word": "terputus",
+      "start": 11.26,
+      "end": 12.1
+    },
+    {
+      "word": "dari",
+      "start": 12.1,
+      "end": 12.38
+    },
+    {
+      "word": "Moskow.",
+      "start": 12.38,
+      "end": 12.9
+    },
+    {
+      "word": "Tercekik",
+      "start": 12.9,
+      "end": 14.16
+    },
+    {
+      "word": "panas",
+      "start": 14.16,
+      "end": 14.62
+    },
+    {
+      "word": "lima",
+      "start": 14.62,
+      "end": 15.12
+    },
+    {
+      "word": "puluh",
+      "start": 15.12,
+      "end": 15.32
+    },
+    {
+      "word": "derajat.",
+      "start": 15.32,
+      "end": 15.84
+    },
+    {
+      "word": "Ledakan",
+      "start": 16.98,
+      "end": 17.3
+    },
+    {
+      "word": "kapal",
+      "start": 17.3,
+      "end": 17.64
+    },
+    {
+      "word": "perang",
+      "start": 17.64,
+      "end": 17.86
+    },
+    {
+      "word": "Amerika",
+      "start": 17.86,
+      "end": 18.42
+    },
+    {
+      "word": "mengguncang",
+      "start": 18.42,
+      "end": 19.36
+    },
+    {
+      "word": "lambung",
+      "start": 19.36,
+      "end": 19.72
+    },
+    {
+      "word": "baja.",
+      "start": 19.72,
+      "end": 20.02
+    },
+    {
+      "word": "Tanpa",
+      "start": 21.18,
+      "end": 21.48
+    },
+    {
+      "word": "berita",
+      "start": 21.48,
+      "end": 21.92
+    },
+    {
+      "word": "dari",
+      "start": 21.92,
+      "end": 22.16
+    },
+    {
+      "word": "daratan,",
+      "start": 22.16,
+      "end": 23.28
+    },
+    {
+      "word": "Kapten",
+      "start": 23.28,
+      "end": 23.56
+    },
+    {
+      "word": "Savitsky",
+      "start": 23.56,
+      "end": 24.14
+    },
+    {
+      "word": "yakin",
+      "start": 24.14,
+      "end": 24.62
+    },
+    {
+      "word": "perang",
+      "start": 24.62,
+      "end": 25.24
+    },
+    {
+      "word": "dunia",
+      "start": 25.24,
+      "end": 25.58
+    },
+    {
+      "word": "ketiga",
+      "start": 25.58,
+      "end": 26.02
+    },
+    {
+      "word": "telah",
+      "start": 26.02,
+      "end": 26.5
+    },
+    {
+      "word": "pecah.",
+      "start": 26.5,
+      "end": 26.92
+    },
+    {
+      "word": "Dua",
+      "start": 27.98,
+      "end": 28.2
+    },
+    {
+      "word": "kunci",
+      "start": 28.2,
+      "end": 28.62
+    },
+    {
+      "word": "peluncur",
+      "start": 28.62,
+      "end": 29.08
+    },
+    {
+      "word": "torpedo",
+      "start": 29.08,
+      "end": 29.5
+    },
+    {
+      "word": "nuklir",
+      "start": 29.5,
+      "end": 29.88
+    },
+    {
+      "word": "telah",
+      "start": 29.88,
+      "end": 30.18
+    },
+    {
+      "word": "diputar.",
+      "start": 30.18,
+      "end": 30.6
+    },
+    {
+      "word": "Satu",
+      "start": 31,
+      "end": 31.78
+    },
+    {
+      "word": "perintah",
+      "start": 31.78,
+      "end": 32.2
+    },
+    {
+      "word": "lagi,",
+      "start": 32.2,
+      "end": 32.82
+    },
+    {
+      "word": "dan",
+      "start": 32.82,
+      "end": 33.26
+    },
+    {
+      "word": "dunia",
+      "start": 33.26,
+      "end": 33.76
+    },
+    {
+      "word": "terbakar.",
+      "start": 33.76,
+      "end": 34.86
+    },
+    {
+      "word": "Semua",
+      "start": 34.86,
+      "end": 36.26
+    },
+    {
+      "word": "mata",
+      "start": 36.26,
+      "end": 36.52
+    },
+    {
+      "word": "tertuju",
+      "start": 36.52,
+      "end": 37
+    },
+    {
+      "word": "pada",
+      "start": 37,
+      "end": 37.24
+    },
+    {
+      "word": "satu",
+      "start": 37.24,
+      "end": 37.62
+    },
+    {
+      "word": "orang...",
+      "start": 37.62,
+      "end": 38.24
+    },
+    {
+      "word": "Vasili",
+      "start": 38.24,
+      "end": 39.4
+    },
+    {
+      "word": "Arkhipov.",
+      "start": 39.4,
+      "end": 40.56
+    },
+    {
+      "word": "Dengan",
+      "start": 42.44,
+      "end": 42.74
+    },
+    {
+      "word": "tenang,",
+      "start": 42.74,
+      "end": 43.42
+    },
+    {
+      "word": "ia",
+      "start": 43.42,
+      "end": 43.82
+    },
+    {
+      "word": "menolak.",
+      "start": 43.82,
+      "end": 44.5
+    },
+    {
+      "word": "Satu",
+      "start": 44.5,
+      "end": 45.48
+    },
+    {
+      "word": "suara",
+      "start": 45.48,
+      "end": 45.92
+    },
+    {
+      "word": "menghentikan",
+      "start": 45.92,
+      "end": 46.78
+    },
+    {
+      "word": "kiamat.",
+      "start": 46.78,
+      "end": 47.56
+    },
+    {
+      "word": "Malam",
+      "start": 47.56,
+      "end": 49.02
+    },
+    {
+      "word": "itu,",
+      "start": 49.02,
+      "end": 49.7
+    },
+    {
+      "word": "B-59",
+      "start": 49.7,
+      "end": 50.72
+    },
+    {
+      "word": "muncul",
+      "start": 50.72,
+      "end": 51.34
+    },
+    {
+      "word": "ke",
+      "start": 51.34,
+      "end": 51.52
+    },
+    {
+      "word": "permukaan.",
+      "start": 51.52,
+      "end": 52.52
+    },
+    {
+      "word": "Sejarah",
+      "start": 52.52,
+      "end": 53.58
+    },
+    {
+      "word": "selamat...",
+      "start": 53.58,
+      "end": 54.26
+    },
+    {
+      "word": "karena",
+      "start": 54.26,
+      "end": 55
+    },
+    {
+      "word": "satu",
+      "start": 55,
+      "end": 55.36
+    },
+    {
+      "word": "kata...",
+      "start": 55.36,
+      "end": 56.14
+    },
+    {
+      "word": "tidak.",
+      "start": 56.14,
+      "end": 57.31
+    }
+  ]
+}

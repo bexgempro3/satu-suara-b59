@@ -1,0 +1,310 @@
+name: Remotion 3D Matrix Render & QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Pipeline mode: qa (Contact Sheets + Typecheck + Audio check) or final (Parallel Matrix 1080p Render)"
+        required: true
+        default: "qa"
+        type: choice
+        options:
+          - qa
+          - final
+      chunks:
+        description: "Number of parallel matrix workers for final 1080p render"
+        required: false
+        default: "8"
+        type: string
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.make_matrix.outputs.matrix }}
+      gl_flag: ${{ steps.detect_gl.outputs.gl_flag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python audio synthesis deps & generate bespoke SFX/score
+        run: |
+          python3 -m pip install --quiet numpy scipy
+          python3 scripts/generate-sfx.py
+          ls -lh public/audio/sfx/
+
+      - name: Bundle Remotion composition once
+        run: npx remotion bundle src/index.ts --out-dir out/bundle
+
+      - name: Ensure Remotion headless browser & detect best CPU WebGL renderer
+        id: detect_gl
+        run: |
+          npx remotion browser ensure
+          mkdir -p out/probe
+          if npx remotion still out/bundle Film out/probe/probe.jpg --frame=0 --scale=0.25 --image-format=jpeg --jpeg-quality=60 --gl=angle --timeout=60000; then
+            echo "gl_flag=angle" >> "$GITHUB_OUTPUT"
+            echo "Detected working WebGL renderer: angle"
+          else
+            npx remotion still out/bundle Film out/probe/probe.jpg --frame=0 --scale=0.25 --image-format=jpeg --jpeg-quality=60 --gl=swiftshader --timeout=90000
+            echo "gl_flag=swiftshader" >> "$GITHUB_OUTPUT"
+            echo "Fallback WebGL renderer: swiftshader"
+          fi
+          rm -rf out/probe
+
+      - name: Compute parallel frame chunks for matrix render
+        id: make_matrix
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tl = fs.readFileSync("src/data/timeline.ts", "utf8");
+            const m = tl.match(/TOTAL_DURATION_FRAMES\s*=\s*(\d+)/);
+            const totalFrames = m ? Number(m[1]) : 1440;
+            const chunks = Math.max(1, Math.min(16, Number("${{ github.event.inputs.chunks || 8 }}")));
+            const step = Math.ceil(totalFrames / chunks);
+            const arr = [];
+            for (let i = 0; i < chunks; i++) {
+              const start = i * step;
+              if (start >= totalFrames) break;
+              const end = Math.min(totalFrames - 1, (i + 1) * step - 1);
+              arr.push({ idx: String(i).padStart(2, "0"), start, end });
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "matrix=" + JSON.stringify({ chunk: arr }) + "\n");
+            console.log("Total frames:", totalFrames, "Matrix chunks:", arr.length, arr);
+          '
+
+      - name: Upload compiled Remotion bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-bundle
+          path: out/bundle
+          retention-days: 1
+
+  qa:
+    if: github.event.inputs.mode == 'qa'
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Install Node dependencies & browser
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Download bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: remotion-bundle
+          path: out/bundle
+
+      - name: Render Look-Dev + Contact Sheets (Half-Scale JPEG)
+        run: |
+          mkdir -p out/qa/frames out/qa/motion out/qa/climax
+          GL="${{ needs.prepare.outputs.gl_flag }}"
+
+          # 1. LookDev Hero Turntable
+          npx remotion still out/bundle LookDev out/qa/00-lookdev.jpg \
+            --frame=10 --scale=0.5 --image-format=jpeg --jpeg-quality=85 --gl="$GL" --timeout=90000
+
+          # 2. 6-Scene Keyframe Contact Sheet (3x2)
+          for pair in "01:60" "02:406" "03:685" "04:925" "05:1110" "06:1300"; do
+            idx="${pair%%:*}"; f="${pair##*:}"
+            npx remotion still out/bundle Film "out/qa/frames/s-${idx}.jpg" \
+              --frame="$f" --scale=0.5 --image-format=jpeg --jpeg-quality=85 --gl="$GL" --timeout=90000
+          done
+          ffmpeg -y -pattern_type glob -i "out/qa/frames/s-*.jpg" \
+            -vf "scale=640:-1,tile=3x2:margin=4:padding=4:color=0x111111" -q:v 4 out/qa/contact-scenes.jpg
+
+          # 3. Motion Burst 1: Corridor Walk & Arrival (2x2)
+          for pair in "01:30" "02:60" "03:90" "04:120"; do
+            idx="${pair%%:*}"; f="${pair##*:}"
+            npx remotion still out/bundle Film "out/qa/motion/m-${idx}.jpg" \
+              --frame="$f" --scale=0.5 --image-format=jpeg --jpeg-quality=85 --gl="$GL" --timeout=90000
+          done
+          ffmpeg -y -pattern_type glob -i "out/qa/motion/m-*.jpg" \
+            -vf "scale=640:-1,tile=2x2:margin=4:padding=4:color=0x111111" -q:v 4 out/qa/contact-motion.jpg
+
+          # 4. Motion Burst 2: Climax Key Refusal, Ballast Blow & Surface Breach (2x2)
+          for pair in "01:1015" "02:1035" "03:1115" "04:1185"; do
+            idx="${pair%%:*}"; f="${pair##*:}"
+            npx remotion still out/bundle Film "out/qa/climax/c-${idx}.jpg" \
+              --frame="$f" --scale=0.5 --image-format=jpeg --jpeg-quality=85 --gl="$GL" --timeout=90000
+          done
+          ffmpeg -y -pattern_type glob -i "out/qa/climax/c-*.jpg" \
+            -vf "scale=640:-1,tile=2x2:margin=4:padding=4:color=0x111111" -q:v 4 out/qa/contact-climax.jpg
+
+          # 5. Quick continuous audio mix & loudness verification
+          npx remotion render out/bundle Film out/qa/audio-master.wav --codec=wav --gl="$GL" --timeout=90000
+          ffmpeg -i out/qa/audio-master.wav -af "volumedetect,ebur128=framelog=quiet" -f null - 2>&1 | tee out/qa/audio-loudness.txt
+          ls -lh out/qa/*.jpg out/qa/audio-master.wav
+
+      - name: Upload QA Contact Sheets & Audio Check
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-sheets
+          path: |
+            out/qa/00-lookdev.jpg
+            out/qa/contact-scenes.jpg
+            out/qa/contact-motion.jpg
+            out/qa/contact-climax.jpg
+            out/qa/audio-loudness.txt
+          retention-days: 3
+
+  render_chunk:
+    if: github.event.inputs.mode == 'final'
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Install Node dependencies & browser
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Download bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: remotion-bundle
+          path: out/bundle
+
+      - name: Render chunk ${{ matrix.chunk.idx }} (frames ${{ matrix.chunk.start }}-${{ matrix.chunk.end }})
+        run: |
+          mkdir -p out/chunks
+          GL="${{ needs.prepare.outputs.gl_flag }}"
+          CONC="2"
+          if [ "$GL" = "swiftshader" ]; then CONC="1"; fi
+          npx remotion render out/bundle Film "out/chunks/chunk-${{ matrix.chunk.idx }}.mp4" \
+            --frames="${{ matrix.chunk.start }}-${{ matrix.chunk.end }}" \
+            --muted --codec=h264 --crf=10 --x264-preset=veryfast --pixel-format=yuv420p \
+            --image-format=jpeg --jpeg-quality=95 --gl="$GL" --concurrency="$CONC" --timeout=90000
+          ls -lh "out/chunks/chunk-${{ matrix.chunk.idx }}.mp4"
+
+      - name: Upload rendered chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk.idx }}
+          path: out/chunks/chunk-${{ matrix.chunk.idx }}.mp4
+          retention-days: 1
+
+  merge:
+    if: github.event.inputs.mode == 'final'
+    needs: [prepare, render_chunk]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Install Node dependencies & browser
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Download bundle & all video chunks
+        uses: actions/download-artifact@v4
+        with:
+          path: out/artifacts
+
+      - name: Render continuous full audio mix & stitch matrix chunks into final 1080p MP4
+        run: |
+          mkdir -p out/final
+          GL="${{ needs.prepare.outputs.gl_flag }}"
+          # Render exact Remotion 4-stem mix in one seamless pass
+          npx remotion render out/artifacts/remotion-bundle Film out/audio-master.wav --codec=wav --gl="$GL" --timeout=90000
+
+          # Build ordered concat list
+          rm -f out/chunks.txt
+          for f in $(ls -1 out/artifacts/chunk-*/chunk-*.mp4 | sort); do
+            echo "file '$(pwd)/$f'" >> out/chunks.txt
+          done
+          cat out/chunks.txt
+
+          # Stitch chunks + continuous audio into visually lossless CRF-16 H.264 master
+          ffmpeg -y -f concat -safe 0 -i out/chunks.txt -i out/audio-master.wav \
+            -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -ar 48000 -movflags +faststart \
+            -shortest out/final/film.mp4
+
+          # Stream & loudness verification
+          {
+            echo "=== FFPROBE ==="
+            ffprobe -v error -show_entries format=duration,size \
+              -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels \
+              -of json out/final/film.mp4
+            echo "=== LOUDNESS ==="
+            ffmpeg -i out/final/film.mp4 -af "volumedetect,ebur128=framelog=quiet" -f null - 2>&1 \
+              | grep -E "max_volume|mean_volume|I:|Peak:"
+          } | tee out/final/qa-report.txt
+
+      - name: Upload final 1080p film & verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-film
+          path: |
+            out/final/film.mp4
+            out/final/qa-report.txt
+          retention-days: 7

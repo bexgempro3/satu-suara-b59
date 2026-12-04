@@ -1,0 +1,35 @@
+{
+  "fps": 24,
+  "defaultVoice": "Charon",
+  "defaultStyle": "calm, serious, cinematic",
+  "scenes": [
+    {
+      "id": "scene-01-open",
+      "durationSec": 1.5
+    },
+    {
+      "id": "scene-01-hook",
+      "text": "Dua puluh tujuh Oktober, seribu sembilan ratus enam puluh dua. Di bawah Laut Sargasso, kapal selam Soviet B lima puluh sembilan terputus dari Moskow... <short pause> tercekik panas lima puluh derajat."
+    },
+    {
+      "id": "scene-02-depthcharge",
+      "text": "Ledakan kapal perang Amerika mengguncang lambung baja. <short pause> Tanpa berita dari daratan, Kapten Savitsky yakin perang dunia ketiga telah pecah."
+    },
+    {
+      "id": "scene-03-t5-keys",
+      "text": "Dua kunci peluncur torpedo nuklir telah diputar. <short pause> Satu perintah lagi, dan dunia terbakar."
+    },
+    {
+      "id": "scene-04-pressure",
+      "text": "Semua mata tertuju pada satu orang... <short pause> Vasili Arkhipov."
+    },
+    {
+      "id": "scene-05-climax",
+      "text": "<breath> Dengan tenang, ia menolak. <long pause> Satu suara menghentikan kiamat."
+    },
+    {
+      "id": "scene-06-payoff",
+      "text": "Malam itu, B lima puluh sembilan muncul ke permukaan. <short pause> Sejarah selamat... karena satu kata tidak."
+    }
+  ]
+}
