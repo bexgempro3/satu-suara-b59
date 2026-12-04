@@ -4,8 +4,16 @@ import { loadFont as loadSerif } from "@remotion/google-fonts/CormorantGaramond"
 import { loadFont as loadMono } from "@remotion/google-fonts/IBMPlexMono";
 import { CUES } from "../../data/timeline";
 
-const { fontFamily: serifFamily } = loadSerif();
-const { fontFamily: monoFamily } = loadMono();
+const { fontFamily: serifFamily } = loadSerif("normal", {
+  weights: ["600", "700"],
+  subsets: ["latin"],
+  ignoreTooManyRequestsWarning: true,
+});
+const { fontFamily: monoFamily } = loadMono("normal", {
+  weights: ["400", "600"],
+  subsets: ["latin"],
+  ignoreTooManyRequestsWarning: true,
+});
 
 export const TitleOverlay: React.FC = () => {
   const frame = useCurrentFrame();

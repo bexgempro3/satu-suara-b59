@@ -3,7 +3,11 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remo
 import { loadFont as loadSans } from "@remotion/google-fonts/IBMPlexSans";
 import { SUBTITLE_CUES } from "../../data/subtitles";
 
-const { fontFamily: sansFamily } = loadSans();
+const { fontFamily: sansFamily } = loadSans("normal", {
+  weights: ["600"],
+  subsets: ["latin"],
+  ignoreTooManyRequestsWarning: true,
+});
 
 export const SubtitlesOverlay: React.FC = () => {
   const frame = useCurrentFrame();
